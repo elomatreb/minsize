@@ -819,12 +819,14 @@ where
         Ok(out)
     }
 
-    fn size_hint(depth: usize) -> (usize, Option<usize>) {
-        arbitrary::size_hint::recursion_guard(depth, |depth| {
-            arbitrary::size_hint::and(
-                <[T; N] as arbitrary::Arbitrary>::size_hint(depth),
-                <Vec<T> as arbitrary::Arbitrary>::size_hint(depth),
-            )
+    fn try_size_hint(
+        depth: usize,
+    ) -> Result<(usize, Option<usize>), arbitrary::MaxRecursionReached> {
+        arbitrary::size_hint::try_recursion_guard(depth, |depth| {
+            Ok(arbitrary::size_hint::and(
+                <[T; N] as arbitrary::Arbitrary>::try_size_hint(depth)?,
+                <Vec<T> as arbitrary::Arbitrary>::try_size_hint(depth)?,
+            ))
         })
     }
 }
