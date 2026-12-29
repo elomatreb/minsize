@@ -1,9 +1,4 @@
-#![warn(
-    missing_debug_implementations,
-    missing_docs,
-    rust_2018_idioms,
-    unreachable_pub
-)]
+#![warn(missing_debug_implementations, missing_docs, unreachable_pub)]
 #![deny(rustdoc::broken_intra_doc_links)]
 #![forbid(unsafe_code)]
 
@@ -11,8 +6,10 @@
 //!
 //! # Crate features
 //!
-//! - `arbitrary`: Add support for the [`arbitrary`](https://crates.io/crates/arbitrary) crate
-//! - `serde`: Add implementations for the [`serde`](https://crates.io/crates/serde) traits
+//! - `arbitrary`: Add support for the [`arbitrary`](https://crates.io/crates/arbitrary)
+//!   crate
+//! - `serde`: Add implementations for the [`serde`](https://crates.io/crates/serde)
+//!   traits
 
 use std::{
     cmp,
@@ -25,10 +22,11 @@ use std::{
 
 /// Marker trait for non-empty minimum sizes.
 ///
-/// The purpose of this is to abstract over the length restriction until const expressions are
-/// stabilized. Currently it is implemented for some useful sizes manually, but once the necessary
-/// language features are stabilized, this will be replaced with a blanket impl for all unsigned
-/// integers greater than zero.
+/// The purpose of this is to abstract over the length restriction until const
+/// expressions are stabilized. Currently it is implemented for some useful
+/// sizes manually, but once the necessary language features are stabilized,
+/// this will be replaced with a blanket impl for all unsigned integers greater
+/// than zero.
 pub trait NotEmpty: sealed::Sealed {}
 
 mod sealed {
@@ -44,20 +42,23 @@ macro_rules! impl_for_arrays {
     };
 }
 
-impl_for_arrays!(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 32, 64, 128);
+impl_for_arrays!(
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 32, 64, 128
+);
 
 /// A [`Vec`] that always contains at least one element.
 ///
-/// This is just a utility alias, so see the [`MinSizedVec`] docs for available methods.
+/// This is just a utility alias, so see the [`MinSizedVec`] docs for available
+/// methods.
 pub type NonEmptyVec<T> = MinSizedVec<T, 1>;
 
 /// A [`Vec`] with a minimum size.
 ///
-/// This wraps a plain standard library [`Vec`], but inserts checks that it never falls below the
-/// required length.
+/// This wraps a plain standard library [`Vec`], but inserts checks that it
+/// never falls below the required length.
 ///
-/// This type derefs to slices in the same way [`Vec`] does, so most of the methods you already
-/// know are available too.
+/// This type derefs to slices in the same way [`Vec`] does, so most of the
+/// methods you already know are available too.
 #[derive(Clone, Eq, Ord, Hash)]
 pub struct MinSizedVec<T, const N: usize>(Vec<T>);
 
@@ -67,7 +68,8 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Create a `MinSizedVec` from a plain `Vec`.
     ///
-    /// This checks the length, handing you back the input if it is less than the required length.
+    /// This checks the length, handing you back the input if it is less than
+    /// the required length.
     ///
     /// This is equivalent to the [`TryFrom<Vec<T>>`][`TryFrom`] impl.
     ///
@@ -88,8 +90,9 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Create a `MinSizedVec` from an iterator.
     ///
-    /// This collects the given iterator into a plain [`Vec`] and then checks the length, returning
-    /// either a `MinSizedVec`, or the raw collected [`Vec`] if it is too short.
+    /// This collects the given iterator into a plain [`Vec`] and then checks
+    /// the length, returning either a `MinSizedVec`, or the raw collected
+    /// [`Vec`] if it is too short.
     ///
     /// # Examples
     ///
@@ -182,8 +185,9 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Shorten the collection, keeping the first `len` elements.
     ///
-    /// If `len` is greater than the current length, this has no effect. If `len` is smaller than
-    /// the minimum size, the collection is shortened to the minimum size.
+    /// If `len` is greater than the current length, this has no effect. If
+    /// `len` is smaller than the minimum size, the collection is shortened to
+    /// the minimum size.
     ///
     /// # Examples
     ///
@@ -219,14 +223,16 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
         self.0.extend_from_slice(other);
     }
 
-    /// Reserves capacity for at least `additional` more elements to be inserted.
+    /// Reserves capacity for at least `additional` more elements to be
+    /// inserted.
     ///
     /// See [`Vec::reserve`] for details.
     pub fn reserve(&mut self, additional: usize) {
         self.0.reserve(additional);
     }
 
-    /// Reserves the minimum capacity for exactly `additional` more elements to be inserted.
+    /// Reserves the minimum capacity for exactly `additional` more elements to
+    /// be inserted.
     ///
     /// See [`Vec::reserve_exact`] for details.
     pub fn reserve_exact(&mut self, additional: usize) {
@@ -235,10 +241,11 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Resizes the collection so that the length equals `new_len`.
     ///
-    /// If the current length is less than `new_len`, clones of `value` are appended.
+    /// If the current length is less than `new_len`, clones of `value` are
+    /// appended.
     ///
-    /// If the current length is larger than `new_len`, the collection is truncated to `new_len` or
-    /// the minimum size, whichever is larger.
+    /// If the current length is larger than `new_len`, the collection is
+    /// truncated to `new_len` or the minimum size, whichever is larger.
     ///
     /// # Examples
     ///
@@ -264,11 +271,11 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Resizes the collection so that the length equals `new_len`.
     ///
-    /// If the current length is less than `new_len`, the collection is extended by the values
-    /// returned from calling the `f` closure.
+    /// If the current length is less than `new_len`, the collection is extended
+    /// by the values returned from calling the `f` closure.
     ///
-    /// If the current length is larger than `new_len`, the collection is truncated to `new_len` or
-    /// the minimum size, whichever is larger.
+    /// If the current length is larger than `new_len`, the collection is
+    /// truncated to `new_len` or the minimum size, whichever is larger.
     ///
     /// # Examples
     ///
@@ -293,7 +300,8 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
         self.0.resize_with(cmp::max(new_len, MINIMUM_SIZE), f);
     }
 
-    /// Insert the given `element` at the given `index`, shifting all elements after it to the right.
+    /// Insert the given `element` at the given `index`, shifting all elements
+    /// after it to the right.
     ///
     /// # Panics
     ///
@@ -319,8 +327,8 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
     ///
     /// # Panics
     ///
-    /// This will panic if `index` is out of bounds, or if removing the element would put the
-    /// collection below the minimum size.
+    /// This will panic if `index` is out of bounds, or if removing the element
+    /// would put the collection below the minimum size.
     ///
     /// # Examples
     ///
@@ -359,13 +367,13 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Remove and return the element at the given index from the collection.
     ///
-    /// This will replace the empty slot left by the removal with the last element in the
-    /// collection. This does not preserve ordering, but is O(1).
+    /// This will replace the empty slot left by the removal with the last
+    /// element in the collection. This does not preserve ordering, but is O(1).
     ///
     /// # Panics
     ///
-    /// This will panic if `index` is out of bounds, or if removing the element would put the
-    /// collection below the minimum size.
+    /// This will panic if `index` is out of bounds, or if removing the element
+    /// would put the collection below the minimum size.
     ///
     /// # Examples
     ///
@@ -402,11 +410,13 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
         self.0.swap_remove(index)
     }
 
-    /// Retain only the elements specified by the predicate, capped to the minimum size.
+    /// Retain only the elements specified by the predicate, capped to the
+    /// minimum size.
     ///
-    /// This will remove all elements for which `f` returns `false` from the collection, until the
-    /// minimum size has been reached. The closure will be called with each element starting from
-    /// the beginning, but will stop being called after the maximum removable number of elements
+    /// This will remove all elements for which `f` returns `false` from the
+    /// collection, until the minimum size has been reached. The closure will be
+    /// called with each element starting from the beginning, but will stop
+    /// being called after the maximum removable number of elements
     /// have been removed.
     ///
     /// # Examples
@@ -418,7 +428,8 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
     /// assert_eq!(v, &[2, 4]);
     /// ```
     ///
-    /// The length remains capped, and will stop removing elements once it is reached:
+    /// The length remains capped, and will stop removing elements once it is
+    /// reached:
     ///
     /// ```
     /// # use minsize::MinSizedVec;
@@ -449,12 +460,14 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Retain only the elements specified by the predicate.
     ///
-    /// This will remove all elements for which `f` returns `false` from the collection. The
-    /// closure will be called with each element starting from the beginning.
+    /// This will remove all elements for which `f` returns `false` from the
+    /// collection. The closure will be called with each element starting from
+    /// the beginning.
     ///
-    /// If the length after the removal operations is still greater than the minimum size, the
-    /// collection is returned in the `Ok()` variant. If it is less than the minimum size, the
-    /// collection is degraded to a plain [`Vec`] and return in the `Err(_)` variant.
+    /// If the length after the removal operations is still greater than the
+    /// minimum size, the collection is returned in the `Ok()` variant. If it is
+    /// less than the minimum size, the collection is degraded to a plain
+    /// [`Vec`] and return in the `Err(_)` variant.
     ///
     /// # Examples
     ///
@@ -463,12 +476,7 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
     /// let mut v: MinSizedVec<_, 2> = MinSizedVec::new(vec![1, 2, 3, 4, 5]).unwrap();
     /// let v = v.try_retain(|&e| e % 2 == 0);
     /// assert_eq!(v, Ok(MinSizedVec::from([2, 4])));
-    /// ```
     ///
-    /// The length remains capped, and will stop removing elements once it is reached:
-    ///
-    /// ```
-    /// # use minsize::MinSizedVec;
     /// let mut v: MinSizedVec<_, 2> = MinSizedVec::new(vec![1, 2, 3, 4, 5]).unwrap();
     /// let v = v.try_retain(|_| false); // try to remove everything
     /// assert_eq!(v, Err(vec![])); // a plain empty Vec remains
@@ -488,10 +496,10 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
 
     /// Try to change the minimum size of the collection to `NEW`.
     ///
-    /// This will inspect the current **runtime** length of the collection. If it is greater than
-    /// or equal to `NEW`, a successful [`Result`] containing a collection with the updated minimum
-    /// size is returned. If it is smaller, the original collection is returned in an `Err`
-    /// variant.
+    /// This will inspect the current **runtime** length of the collection. If
+    /// it is greater than or equal to `NEW`, a successful [`Result`] containing
+    /// a collection with the updated minimum size is returned. If it is
+    /// smaller, the original collection is returned in an `Err` variant.
     ///
     /// # Examples
     ///
@@ -510,7 +518,8 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
         }
     }
 
-    /// Returns the number of elements the collection can hold without reallocating.
+    /// Returns the number of elements the collection can hold without
+    /// reallocating.
     pub fn capacity(&self) -> usize {
         self.0.capacity()
     }
@@ -549,8 +558,8 @@ impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE> {
     }
 }
 
-/// **NOTE**: This impl block contains methods that are available if the minimum size is greater
-/// than 0.
+/// **NOTE**: This impl block contains methods that are available if the minimum
+/// size is greater than 0.
 impl<T, const MINIMUM_SIZE: usize> MinSizedVec<T, MINIMUM_SIZE>
 where
     MinSizedVec<T, MINIMUM_SIZE>: NotEmpty,
@@ -635,8 +644,8 @@ impl<T, const N: usize> Default for MinSizedVec<T, N>
 where
     T: Default,
 {
-    /// Creates a [`MinSizedVec`] filled to its minimum capacity with the default value for the
-    /// contained type.
+    /// Creates a [`MinSizedVec`] filled to its minimum capacity with the
+    /// default value for the contained type.
     fn default() -> Self {
         let mut vec = Vec::new();
         vec.resize_with(N, T::default);
@@ -833,8 +842,9 @@ where
 
 #[cfg(any(feature = "serde", test))]
 mod serde_impl {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
+
     use super::*;
-    use serde::{de::Error, Deserialize, Deserializer, Serialize, Serializer};
 
     impl<T, const N: usize> Serialize for MinSizedVec<T, N>
     where
